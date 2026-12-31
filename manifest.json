@@ -1,1 +1,21 @@
-
+{
+  "name": "Yarım Ay - Ay Evreleri",
+  "short_name": "Yarım Ay",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d2b2b",
+  "theme_color": "#0d2b2b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
