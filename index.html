@@ -3,265 +3,454 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Yarım Ay - Ay Evreleri</title>
+  <title>Half Moon — Lunar Cards</title>
 
-  <!-- PWA & iOS Ayarları -->
-  <meta name="theme-color" content="#0d2b2b" />
+  <meta name="theme-color" content="#0b2826" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Yarım Ay" />
+  <meta name="apple-mobile-web-app-title" content="Half Moon" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    :root {
+      --bg-top: #184942;
+      --bg-mid: #0b2826;
+      --bg-bot: #051414;
+      --gold: #d4b26a;
+      --gold-bright: #fff0b8;
+      --player: #2ad1b2;
+      --bot: #f2b84b;
+      --text: #f3efe2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1b4d44 0%, #0d2b2b 55%, #07191a 100%);
-      color: #f4eedc;
-      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
+      color: var(--text);
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .app {
       width: 100%;
-      max-width: 380px;
-      background: rgba(10, 32, 32, 0.85);
-      border: 1.5px solid #c9a85c;
-      border-radius: 18px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      max-width: 410px;
+      background: rgba(7, 24, 24, 0.9);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
-    h1 {
-      font-size: 1.4rem;
-      letter-spacing: 1px;
-      color: #f0d78c;
-      margin-bottom: 6px;
-    }
-    .subtitle {
-      font-size: 0.85rem;
-      opacity: 0.8;
-      margin-bottom: 16px;
-    }
-    .hud {
+    header {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(201, 168, 92, 0.35);
-      border-radius: 10px;
-      padding: 8px 14px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
+      margin-bottom: 10px;
     }
+    h1 { font-size: 1.15rem; letter-spacing: 0.6px; color: var(--gold-bright); }
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 178, 106, 0.5);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .scores {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .score-box {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+    }
+    .score-box.player { border-color: rgba(42, 209, 178, 0.55); }
+    .score-box.bot { border-color: rgba(242, 184, 75, 0.55); }
+    .score-box small { display: block; font-size: 0.7rem; opacity: 0.8; }
+    .score-box strong { font-size: 1.2rem; }
+    .vs { font-size: 0.75rem; opacity: 0.65; }
+
+    .status {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--gold-bright);
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: rgba(212, 178, 106, 0.09);
+    }
+
     .board {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .cell {
-      aspect-ratio: 3 / 4;
-      background: rgba(18, 56, 52, 0.6);
-      border: 1.5px dashed rgba(201, 168, 92, 0.45);
+      aspect-ratio: 4 / 5;
       border-radius: 12px;
+      border: 1.5px dashed rgba(212, 178, 106, 0.4);
+      background: rgba(16, 49, 46, 0.55);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 2.1rem;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
     }
-    .cell:hover { border-color: #f0d78c; background: rgba(30, 82, 74, 0.75); }
+    .cell:hover:not(.filled) {
+      border-color: var(--gold-bright);
+      background: rgba(27, 79, 73, 0.75);
+    }
     .cell.filled {
       border-style: solid;
-      border-color: #c9a85c;
-      background: linear-gradient(160deg, #1a4742, #0d2424);
       cursor: default;
     }
-    .cell small { font-size: 0.62rem; margin-top: 4px; color: #e6d5a3; }
+    .cell.owner-player {
+      border-color: var(--player);
+      box-shadow: inset 0 0 0 1px rgba(42, 209, 178, 0.35);
+      background: linear-gradient(165deg, rgba(42, 209, 178, 0.18), rgba(8, 28, 28, 0.92));
+    }
+    .cell.owner-bot {
+      border-color: var(--bot);
+      box-shadow: inset 0 0 0 1px rgba(242, 184, 75, 0.35);
+      background: linear-gradient(165deg, rgba(242, 184, 75, 0.18), rgba(8, 28, 28, 0.92));
+    }
+    .cell.flash {
+      animation: pulse 0.55s ease;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .owner-tag {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+    .owner-player .owner-tag { background: rgba(42, 209, 178, 0.25); color: var(--player); }
+    .owner-bot .owner-tag { background: rgba(242, 184, 75, 0.25); color: var(--bot); }
 
-    .hand-title {
-      font-size: 0.8rem;
+    .hand-label {
+      font-size: 0.76rem;
       opacity: 0.8;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      text-align: center;
     }
     .hand {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .card {
-      width: 82px;
-      height: 106px;
-      background: linear-gradient(160deg, #215952, #0f2f2e);
-      border: 2px solid #c9a85c;
       border-radius: 12px;
+      border: 1.5px solid rgba(212, 178, 106, 0.55);
+      background: linear-gradient(165deg, #1b4d46, #0b2423);
+      padding: 8px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      font-size: 2rem;
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
+      transition: transform 0.14s, border-color 0.14s;
     }
     .card.selected {
-      transform: translateY(-6px);
-      border-color: #fff2b2;
-      box-shadow: 0 0 14px rgba(240, 215, 140, 0.7);
+      transform: translateY(-4px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 6px 18px rgba(212, 178, 106, 0.3);
     }
-    .card small { font-size: 0.64rem; margin-top: 4px; color: #f4eedc; }
+    .phase-name { font-size: 0.68rem; margin-top: 4px; color: var(--text); }
 
-    .btn {
-      width: 100%;
-      padding: 11px;
-      border: 1.5px solid #c9a85c;
-      border-radius: 10px;
-      background: #174640;
-      color: #f4eedc;
-      font-size: 0.95rem;
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--gold);
+      background: #143f3a;
+      color: var(--text);
+      font-weight: 600;
       cursor: pointer;
     }
-    .btn:hover { background: #215e56; }
-    .msg {
-      min-height: 20px;
-      font-size: 0.85rem;
-      color: #f0d78c;
-      margin-bottom: 10px;
-    }
+    button:hover { background: #1d5952; }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>Yarım Ay</h1>
-    <div class="subtitle">Aynı evreyi yan yana koyup puan topla</div>
+    <header>
+      <h1>Half Moon</h1>
+      <span class="pill" id="roundPill">Tur 1</span>
+    </header>
 
-    <div class="hud">
-      <span>Seviye: <strong id="level">1</strong></span>
-      <span>Puan: <strong id="score">0</strong></span>
+    <div class="scores">
+      <div class="score-box player">
+        <small>Sen</small>
+        <strong id="playerScore">0</strong>
+      </div>
+      <span class="vs">VS</span>
+      <div class="score-box bot">
+        <small>Bot Ay</small>
+        <strong id="botScore">0</strong>
+      </div>
     </div>
 
-    <div class="msg" id="msg">Elinden bir kart seç ve tahtaya yerleştir.</div>
+    <div class="status" id="status">Sıra sende: bir kart seç ve boş kareye koy.</div>
 
     <div class="board" id="board"></div>
 
-    <div class="hand-title">Elindeki Kartlar</div>
+    <div class="hand-label">Elindeki Ay Kartları</div>
     <div class="hand" id="hand"></div>
 
-    <button class="btn" id="resetBtn">Yeniden Başlat</button>
+    <div class="actions">
+      <button id="restartBtn" type="button">Yeni Tur</button>
+    </div>
   </div>
 
   <script>
     const PHASES = [
-      { id: "new", icon: "🌑", name: "Yeni Ay" },
-      { id: "first", icon: "🌓", name: "İlk Dördün" },
-      { id: "full", icon: "🌕", name: "Dolunay" },
-      { id: "last", icon: "🌗", name: "Son Dördün" }
+      { id: 0, name: "Yeni Ay", fill: 0.0 },
+      { id: 1, name: "Hilal", fill: 0.25 },
+      { id: 2, name: "İlk Dördün", fill: 0.5 },
+      { id: 3, name: "Şişkin Ay", fill: 0.75 },
+      { id: 4, name: "Dolunay", fill: 1.0 },
+      { id: 5, name: "Azalan Şişkin", fill: 0.75 },
+      { id: 6, name: "Son Dördün", fill: 0.5 },
+      { id: 7, name: "Balsamik", fill: 0.25 }
     ];
 
     let board = Array(9).fill(null);
-    let hand = [];
-    let selectedIndex = 0;
-    let score = 0;
-    let level = 1;
+    let playerHand = [];
+    let botHand = [];
+    let selected = 0;
+    let playerScore = 0;
+    let botScore = 0;
+    let turn = "player";
+    let round = 1;
+    let flashIdx = -1;
 
     const boardEl = document.getElementById("board");
     const handEl = document.getElementById("hand");
-    const scoreEl = document.getElementById("score");
-    const levelEl = document.getElementById("level");
-    const msgEl = document.getElementById("msg");
+    const statusEl = document.getElementById("status");
+    const playerScoreEl = document.getElementById("playerScore");
+    const botScoreEl = document.getElementById("botScore");
+    const roundPillEl = document.getElementById("roundPill");
 
-    function randomPhase() {
+    function drawPhase() {
       return PHASES[Math.floor(Math.random() * PHASES.length)];
     }
 
-    function initGame() {
-      board = Array(9).fill(null);
-      hand = [randomPhase(), randomPhase(), randomPhase()];
-      selectedIndex = 0;
-      score = 0;
-      level = 1;
-      msgEl.textContent = "Elinden bir kart seç ve tahtaya yerleştir.";
+    function phaseSvg(phase) {
+      const r = 18;
+      let inner = "";
+      if (phase.id === 4) {
+        inner = `<circle cx="24" cy="24" r="${r}" fill="#f7e6a8"/>`;
+      } else if (phase.id === 0) {
+        inner = `<circle cx="24" cy="24" r="${r}" fill="#122d2b" stroke="#d4b26a" stroke-width="1.5"/>`;
+      } else if (phase.id === 2) {
+        inner = `<circle cx="24" cy="24" r="${r}" fill="#122d2b"/><path d="M24 6 A18 18 0 0 1 24 42 Z" fill="#f7e6a8"/>`;
+      } else if (phase.id === 6) {
+        inner = `<circle cx="24" cy="24" r="${r}" fill="#122d2b"/><path d="M24 6 A18 18 0 0 0 24 42 Z" fill="#f7e6a8"/>`;
+      } else if (phase.id === 1 || phase.id === 3) {
+        const rx = phase.id === 1 ? 8 : 11;
+        const sweep = phase.id === 1 ? 0 : 1;
+        inner = `<circle cx="24" cy="24" r="${r}" fill="#122d2b"/><path d="M24 6 A18 18 0 0 1 24 42 A${rx} 18 0 0 ${sweep} 24 6 Z" fill="#f7e6a8"/>`;
+      } else {
+        const rx = phase.id === 7 ? 8 : 11;
+        const sweep = phase.id === 7 ? 1 : 0;
+        inner = `<circle cx="24" cy="24" r="${r}" fill="#122d2b"/><path d="M24 6 A18 18 0 0 0 24 42 A${rx} 18 0 0 ${sweep} 24 6 Z" fill="#f7e6a8"/>`;
+      }
+      return `<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
+    }
+
+    function neighborsOf(idx) {
+      const res = [];
+      const r = Math.floor(idx / 3);
+      const c = idx % 3;
+      if (r > 0) res.push(idx - 3);
+      if (r < 2) res.push(idx + 3);
+      if (c > 0) res.push(idx - 1);
+      if (c < 2) res.push(idx + 1);
+      return res;
+    }
+
+    function evaluateMove(stateBoard, idx, phase, owner) {
+      let points = 1;
+      const captures = [];
+      const notes = [];
+
+      for (const nIdx of neighborsOf(idx)) {
+        const n = stateBoard[nIdx];
+        if (!n) continue;
+        const diff = Math.abs(n.phase.id - phase.id);
+        const cyclicDiff = Math.min(diff, 8 - diff);
+
+        if (phase.id === n.phase.id) {
+          points += 2;
+          notes.push("Faz Çifti");
+          if (n.owner !== owner) captures.push(nIdx);
+        } else if (cyclicDiff === 4) {
+          points += 3;
+          notes.push("Dolunay Çifti");
+          if (n.owner !== owner) captures.push(nIdx);
+        } else if (cyclicDiff === 1) {
+          points += 4;
+          notes.push("Ay Döngüsü");
+          if (n.owner !== owner) captures.push(nIdx);
+        }
+      }
+      return { points, captures, notes: [...new Set(notes)] };
+    }
+
+    function applyMove(idx, phase, owner) {
+      const evalRes = evaluateMove(board, idx, phase, owner);
+      board[idx] = { phase, owner };
+      for (const cIdx of evalRes.captures) {
+        board[cIdx].owner = owner;
+      }
+      flashIdx = idx;
+
+      if (owner === "player") playerScore += evalRes.points;
+      else botScore += evalRes.points;
+
+      const label = evalRes.notes.length ? ` (${evalRes.notes.join(", ")})` : "";
+      return `${owner === "player" ? "Sen" : "Bot Ay"} +${evalRes.points} puan${label}, ${evalRes.captures.length} kart aldı.`;
+    }
+
+    function botTurn() {
+      const emptyIndices = board.map((v, i) => (v === null ? i : -1)).filter((i) => i !== -1);
+      if (!emptyIndices.length) return finishRound();
+
+      let best = { score: -1, cell: emptyIndices[0], cardIdx: 0 };
+      for (let cIdx = 0; cIdx < botHand.length; cIdx++) {
+        for (const cell of emptyIndices) {
+          const ev = evaluateMove(board, cell, botHand[cIdx], "bot");
+          const total = ev.points + ev.captures.length * 3;
+          if (total > best.score) {
+            best = { score: total, cell, cardIdx: cIdx };
+          }
+        }
+      }
+
+      const chosen = botHand[best.cardIdx];
+      botHand[best.cardIdx] = drawPhase();
+      const msg = applyMove(best.cell, chosen, "bot");
+
+      if (board.every((v) => v !== null)) {
+        finishRound(msg);
+        return;
+      }
+      turn = "player";
+      statusEl.textContent = `${msg} Sıra sende.`;
       render();
     }
 
-    function checkMatches(idx) {
-      const target = board[idx];
-      const row = Math.floor(idx / 3);
-      const col = idx % 3;
-      const neighbors = [];
-      if (col > 0) neighbors.push(idx - 1);
-      if (col < 2) neighbors.push(idx + 1);
-      if (row > 0) neighbors.push(idx - 3);
-      if (row < 2) neighbors.push(idx + 3);
-
-      let gained = 0;
-      neighbors.forEach((n) => {
-        if (board[n] && board[n].id === target.id) {
-          gained += 10;
-        }
-      });
-
-      if (gained > 0) {
-        score += gained;
-        level = Math.floor(score / 40) + 1;
-        msgEl.textContent = `Harika! Eşleşme: +${gained} puan`;
-      } else {
-        score += 2;
-        msgEl.textContent = "Kart yerleştirildi (+2 puan).";
+    function finishRound(lastMsg = "") {
+      turn = "done";
+      const ownedPlayer = board.filter((c) => c && c.owner === "player").length;
+      const ownedBot = board.filter((c) => c && c.owner === "bot").length;
+      let outcome = "Berabere!";
+      if (playerScore > botScore || (playerScore === botScore && ownedPlayer > ownedBot)) {
+        outcome = "Tur senin!";
+      } else if (botScore > playerScore || (playerScore === botScore && ownedBot > ownedPlayer)) {
+        outcome = "Bot Ay kazandı!";
       }
-
-      if (board.every((c) => c !== null)) {
-        msgEl.textContent = `Tahta doldu! Toplam puan: ${score}`;
-      }
+      statusEl.textContent = `${lastMsg ? lastMsg + " " : ""}${outcome} ("Yeni Tur" ile devam et)`;
+      render();
     }
 
-    function placeCard(cellIdx) {
-      if (board[cellIdx] !== null || hand.length === 0) return;
-      board[cellIdx] = hand[selectedIndex];
-      checkMatches(cellIdx);
-      hand[selectedIndex] = randomPhase();
+    function onCellClick(idx) {
+      if (turn !== "player" || board[idx] !== null) return;
+      const chosen = playerHand[selected];
+      playerHand[selected] = drawPhase();
+      const msg = applyMove(idx, chosen, "player");
+
+      if (board.every((v) => v !== null)) {
+        finishRound(msg);
+        return;
+      }
+      turn = "bot";
+      statusEl.textContent = `${msg} Bot Ay düşünüyor...`;
+      render();
+      setTimeout(botTurn, 480);
+    }
+
+    function startRound() {
+      board = Array(9).fill(null);
+      playerHand = [drawPhase(), drawPhase(), drawPhase()];
+      botHand = [drawPhase(), drawPhase(), drawPhase()];
+      selected = 0;
+      turn = "player";
+      flashIdx = -1;
+      roundPillEl.textContent = `Tur ${round}`;
+      statusEl.textContent = "Sıra sende: bir kart seç ve boş kareye koy.";
       render();
     }
 
     function render() {
-      scoreEl.textContent = score;
-      levelEl.textContent = level;
+      playerScoreEl.textContent = playerScore;
+      botScoreEl.textContent = botScore;
 
       boardEl.innerHTML = "";
       board.forEach((cell, i) => {
         const div = document.createElement("div");
-        div.className = "cell" + (cell ? " filled" : "");
+        div.className = "cell" +
+          (cell ? ` filled owner-${cell.owner}` : "") +
+          (i === flashIdx ? " flash" : "");
+
         if (cell) {
-          div.innerHTML = `${cell.icon}<small>${cell.name}</small>`;
-        } else {
-          div.onclick = () => placeCard(i);
+          div.innerHTML = `
+            <span class="owner-tag">${cell.owner === "player" ? "SEN" : "BOT"}</span>
+            ${phaseSvg(cell.phase)}
+            <span class="phase-name">${cell.phase.name}</span>
+          `;
+        } else if (turn === "player") {
+          div.onclick = () => onCellClick(i);
         }
         boardEl.appendChild(div);
       });
 
       handEl.innerHTML = "";
-      hand.forEach((card, i) => {
-        const div = document.createElement("div");
-        div.className = "card" + (i === selectedIndex ? " selected" : "");
-        div.innerHTML = `${card.icon}<small>${card.name}</small>`;
-        div.onclick = () => {
-          selectedIndex = i;
+      playerHand.forEach((phase, i) => {
+        const btn = document.createElement("div");
+        btn.className = "card" + (i === selected ? " selected" : "");
+        btn.innerHTML = `${phaseSvg(phase)}<span class="phase-name">${phase.name}</span>`;
+        btn.onclick = () => {
+          selected = i;
           render();
         };
-        handEl.appendChild(div);
+        handEl.appendChild(btn);
       });
     }
 
-    document.getElementById("resetBtn").addEventListener("click", initGame);
-    initGame();
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      round += 1;
+      startRound();
+    });
+
+    startRound();
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js");
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   </script>
 </body>
